@@ -1,0 +1,10 @@
+outputs/
+data/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+*.h5
+*.pt
+*.mp4

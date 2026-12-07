@@ -1,0 +1,41 @@
+task: transfer_cube            # transfer_cube | insertion
+dataset: lerobot/aloha_sim_transfer_cube_scripted
+camera: top
+seed: 0
+
+model:
+  chunk_size: 100              # k
+  hidden_dim: 512
+  n_heads: 8
+  dim_feedforward: 3200
+  enc_layers: 4                # policy transformer encoder
+  dec_layers: 1                # official code effectively uses 1 (ablate 7)
+  style_enc_layers: 4          # CVAE encoder
+  latent_dim: 32
+  dropout: 0.1
+  use_cvae: true
+  backbone: resnet18
+  pretrained_backbone: true
+
+train:
+  batch_size: 8
+  lr: 1.0e-5
+  lr_backbone: 1.0e-5
+  weight_decay: 1.0e-4
+  kl_weight: 10.0
+  total_steps: 100000          # ~2000 epochs on 50 demos; adjust after G4 curves
+  grad_clip: 10.0
+  amp_bf16: true
+  num_workers: 6
+  val_episodes: 5              # held out for offline L1 checks
+  ckpt_every: 10000
+
+sim_eval:
+  during_training_every: 10000 # gate G4
+  during_training_episodes: 10
+  final_episodes: 50           # gate G5
+  seed_start: 1000             # episodes use seeds 1000..1000+N-1
+  max_steps: 400
+  temporal_ensemble: true
+  ensemble_m: 0.01
+  save_videos: 5

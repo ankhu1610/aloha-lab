@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "act-from-scratch"
+version = "0.1.0"
+description = "Action Chunking with Transformers (ACT) implemented from scratch in PyTorch"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["act*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
