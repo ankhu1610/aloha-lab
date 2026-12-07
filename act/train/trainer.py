@@ -41,9 +41,13 @@ def _build_optimizer(policy: ACTPolicy, cfg_train: dict[str, Any]) -> torch.opti
         {"params": other_params, "lr": float(cfg_train["lr"])},
         {"params": backbone_params, "lr": float(cfg_train["lr_backbone"])},
     ]
+    use_fused = bool(backbone_params and backbone_params[0].is_cuda) or bool(
+        other_params and other_params[0].is_cuda
+    )
     return torch.optim.AdamW(
         param_groups,
         weight_decay=float(cfg_train["weight_decay"]),
+        fused=use_fused,
     )
 
 
