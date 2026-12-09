@@ -80,3 +80,21 @@ def test_act_policy_shapes_determinism_and_gradients() -> None:
     a_nc, mu_nc, logvar_nc = policy_no_cvae(image, qpos, actions, is_pad)
     assert a_nc.shape == (bsz, k, 14)
     assert mu_nc is None and logvar_nc is None
+
+
+def test_act_policy_ablation_configs() -> None:
+    image = torch.randint(0, 256, (1, 3, 480, 640), dtype=torch.uint8)
+    qpos = torch.randn(1, 14)
+
+    policy_k1 = ACTPolicy(chunk_size=1, pretrained_backbone=False)
+    actions_k1 = torch.randn(1, 1, 14)
+    is_pad_k1 = torch.zeros(1, 1, dtype=torch.bool)
+    a_k1, mu_k1, logvar_k1 = policy_k1(image, qpos, actions_k1, is_pad_k1)
+    assert a_k1.shape == (1, 1, 14)
+    assert mu_k1 is not None and logvar_k1 is not None
+    assert policy_k1.predict_chunk(image, qpos).shape == (1, 1, 14)
+
+    policy_dec7 = ACTPolicy(dec_layers=7, hidden_dim=64, dim_feedforward=128, pretrained_backbone=False)
+    assert len(policy_dec7.transformer.decoder_layers) == 7
+    assert policy_dec7.predict_chunk(image, qpos).shape == (1, 100, 14)
+
