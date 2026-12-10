@@ -1,5 +1,5 @@
-outputs/
-data/
+/outputs/
+/data/
 __pycache__/
 *.py[cod]
 *.egg-info/
