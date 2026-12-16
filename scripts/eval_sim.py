@@ -7,6 +7,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 import sys
+from typing import Any
 
 import numpy as np
 import torch
@@ -29,6 +30,19 @@ def _identity_stats(dim: int = 14) -> dict[str, np.ndarray]:
     }
 
 
+def load_checkpoint_policy(
+    ckpt_path: Path, device: torch.device
+) -> tuple[ACTPolicy, dict[str, np.ndarray], dict[str, Any]]:
+    """Load an ACTPolicy, normalization stats, and config dict from a checkpoint file."""
+    ckpt = torch.load(ckpt_path.resolve(), map_location=device, weights_only=False)
+    cfg = ckpt["config"]
+    policy = ACTPolicy.from_config(cfg).to(device)
+    policy.load_state_dict(ckpt["model_state_dict"])
+    policy.eval()
+    stats = {k: np.asarray(v, dtype=np.float32) for k, v in ckpt["stats"].items()}
+    return policy, stats, cfg
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate an ACT checkpoint in gym-aloha.")
     parser.add_argument("--ckpt", type=Path, default=None, help="Path to model checkpoint (.pt).")
@@ -43,7 +57,12 @@ def main() -> None:
         default=REPO_ROOT / "configs" / "act_default.yaml",
         help="Fallback config when --random-init is used.",
     )
-    parser.add_argument("--task", type=str, default=None, help="transfer_cube or insertion.")
+    parser.add_argument(
+        "--task",
+        type=str,
+        default=None,
+        help="Task name (transfer_cube, insertion, or cube_in_bowl).",
+    )
     parser.add_argument("--episodes", type=int, default=50)
     parser.add_argument("--seed-start", type=int, default=1000)
     parser.add_argument("--mode", choices=["chunk", "ensemble"], default="ensemble")
@@ -70,11 +89,7 @@ def main() -> None:
         run_root = REPO_ROOT / "outputs" / "g2"
     else:
         ckpt_path = args.ckpt.resolve()
-        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
-        cfg = ckpt["config"]
-        policy = ACTPolicy.from_config(cfg).to(device)
-        policy.load_state_dict(ckpt["model_state_dict"])
-        stats = {k: np.asarray(v, dtype=np.float32) for k, v in ckpt["stats"].items()}
+        policy, stats, cfg = load_checkpoint_policy(ckpt_path, device)
         ckpt_label = str(args.ckpt)
         # Checkpoint lives at outputs/runs/<run>/ckpt/<name>.pt -> place eval under outputs/runs/<run>/
         run_root = ckpt_path.parent.parent if ckpt_path.parent.name == "ckpt" else ckpt_path.parent
