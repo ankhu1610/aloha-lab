@@ -1,0 +1,15 @@
+### Gate T1 report (Cube into Bowl)
+- Status: PASS
+- What I ran:
+  - `C:\Users\Ankit\anaconda3\envs\act\python.exe -m pytest -v` (specifically `tests/test_tasks.py::test_cube_in_bowl_reward_stages_0_to_4`)
+- Numbers:
+  - Stage 0 (cube & bowl resting apart on table): `0`
+  - Stage 1 (cube on table touching right gripper finger): `1`
+  - Stage 2 (cube lifted off table, touching right gripper finger): `2`
+  - Stage 3 (cube inside bowl footprint and above wall top `z > 0.045`): `3`
+  - Stage 4 (cube resting on `bowl_floor` inside footprint, no gripper contact): `4`
+  - `pytest`: 23/23 passed.
+- Artifacts:
+  - `tests/test_tasks.py`
+- Problems found and fixes: None.
+- Next step: Implement `CubeInBowlScriptedPolicy` in `act/tasks/scripted.py` and run Gate T2 over seeds `0..49` (target `>= 95%`).

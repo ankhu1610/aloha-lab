@@ -1,0 +1,18 @@
+### Gate T2 report (Cube into Bowl)
+- Status: PASS
+- What I ran:
+  - Rolled out `CubeInBowlScriptedPolicy` via `make_ee_env("cube_in_bowl", seed=s)` for `s = 0..49` (400 max steps/episode, `pitch_deg=60.0`, `finger_offset=0.090`), saving `top` + `angle` side-by-side MP4 videos for seeds `0..2`.
+- Numbers:
+  - Success: **49/50 (98.0%)** (pass criterion `>= 95%`)
+  - Mean max stage: **3.98**
+  - Stage breakdown: `{0: 0, 1: 0, 2: 0, 3: 1, 4: 49}`
+  - Mean episode steps: **323.6**
+  - Failed seeds: `seed=44` (max stage `3`: off-center grasp caused the cube to clip the bowl rim on release)
+- Artifacts:
+  - `act/tasks/scripted.py`
+  - `outputs/cube_in_bowl/t2/ee_seed_0.mp4`
+  - `outputs/cube_in_bowl/t2/ee_seed_1.mp4`
+  - `outputs/cube_in_bowl/t2/ee_seed_2.mp4`
+- Problems found and fixes:
+  - Initial drop height `z = 0.12` had 48/50 (96.0%, failing seeds `44` and `49` due to bounce/rim contact). Lowered the drop waypoint `p_above_bowl_drop` in `CubeInBowlScriptedPolicy` to `z = 0.09`, improving scripted success to 49/50 (98.0%).
+- Next step: Build `scripts/record_scripted_demos.py` and run Gate T3 to record 50 successful joint-replayed demonstrations into `data/cube_in_bowl_scripted.h5`.

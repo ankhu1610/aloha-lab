@@ -1,0 +1,14 @@
+### Gate T0 report (Cube into Bowl)
+- Status: PASS
+- What I ran:
+  - Loaded `act/tasks/assets/cube_in_bowl.xml` and `act/tasks/assets/cube_in_bowl_ee.xml` in `mujoco.viewer.launch_passive` and reset 5 seeds (`0..4`) via `make_env("cube_in_bowl")`.
+- Numbers:
+  - `cube_in_bowl.xml`: `nq=30`, `nu=16`, `nbody=27`
+  - `cube_in_bowl_ee.xml`: `nq=30`, `nu=4`, `nbody=29`
+  - Seeded resets (`0..4`): all 5 have `dist >= 0.12 m` (`0.133, 0.125, 0.192, 0.136, 0.167 m`), `top` `(480, 640, 3) uint8`, `agent_pos` `(14,)`, and both objects clearly inside camera view and right-arm reach.
+- Artifacts:
+  - `act/tasks/assets/{cube_in_bowl.xml, cube_in_bowl_ee.xml}`
+  - `act/tasks/{__init__.py, cube_in_bowl.py, envs.py}`
+  - `outputs/cube_in_bowl/t0/seed_{0..4}_top_angle.png`
+- Problems found and fixes: None.
+- Next step: Run Gate T1 (`cube_in_bowl` reward stage verification for stages `0..4` by setting `qpos` + `physics.forward()`).

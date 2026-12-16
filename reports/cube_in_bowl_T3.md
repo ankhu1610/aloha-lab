@@ -1,0 +1,19 @@
+### Gate T3 report (Cube into Bowl)
+- Status: PASS
+- What I ran:
+  - `C:\Users\Ankit\anaconda3\envs\act\python.exe scripts\record_scripted_demos.py --task cube_in_bowl`
+- Numbers:
+  - EE scripted rollouts: **49/50 (98.0%)** across seeds `0..49`
+  - Joint-env replays: **50/50 (100.0%)** succeeded (`stage == 4`) across seeds `0..49`
+  - Episodes written: **50** (`episode_000`..`episode_049`), `fps = 50`, `total_frames = 16126`, lengths `308..346` (mean `322.52`)
+  - Schema check: `images (T, 480, 640, 3) uint8` (`lzf`), `qpos (T, 14) float32`, `action (T, 14) float32`
+  - `ChunkDataset` check: `16126` samples, sample shapes `image=(3, 480, 640)`, `qpos=(14,)`, `actions=(100, 14)`, `is_pad=(100,)`
+  - Normalization stats saved (`data/cube_in_bowl_scripted.stats.json`)
+- Artifacts:
+  - `scripts/record_scripted_demos.py`
+  - `data/cube_in_bowl_scripted.h5`
+  - `data/cube_in_bowl_scripted.stats.json`
+  - `outputs/data_check/cube_in_bowl_scripted_ep0_actions.png`
+  - `outputs/data_check/cube_in_bowl_scripted_ep0_frames.png`
+- Problems found and fixes: None.
+- Next step: Run Gate T4 (1-episode overfit check with `scripts/train.py --train-episodes 0`, verify offline L1 < 0.05 and roll out 5 episodes in sim).
